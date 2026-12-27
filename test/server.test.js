@@ -9,9 +9,9 @@ import path from 'node:path'
 const dir = mkdtempSync(path.resolve('.test-'))
 const photo = readFileSync('public/lake.jpg')
 let server, api
-async function start() {
-  server = spawn(process.execPath, ['server.js'], {
-    env: { ...process.env, PORT: '0', DATA_DIR: dir, STORAGE_GB: '1' },
+async function start(args = [], environment = 'test') {
+  server = spawn(process.execPath, ['server.js', ...args], {
+    env: { ...process.env, NODE_ENV: environment, PORT: '0', DATA_DIR: dir, STORAGE_GB: '1' },
     stdio: ['ignore', 'pipe', 'inherit'],
   })
   const [line] = await once(server.stdout, 'data')
@@ -23,7 +23,7 @@ async function stop() {
   server.kill()
   await done
 }
-before(start)
+before(() => start())
 after(async () => {
   await stop()
   rmSync(dir, { recursive: true, force: true })
@@ -102,4 +102,19 @@ test('Проверка сигнатуры и удаление просрочен
   await start()
   assert.equal((await call(api + '/' + id)).status, 404)
   assert.equal(existsSync(path.join(dir, id)), false)
+})
+
+test('Встраивание доступно только для HTML в режиме предпросмотра', async () => {
+  const policy = async (url) => (await fetch(new URL(url, api))).headers.get('content-security-policy')
+  const denied = /frame-ancestors 'none'/
+  assert.match(await policy('/'), denied)
+  await stop()
+  await start(['--preview'])
+  assert.doesNotMatch(await policy('/'), denied)
+  assert.doesNotMatch(await policy('/s/' + 'a'.repeat(32)), denied)
+  assert.match(await policy('/api/albums'), denied)
+  assert.match(await policy('/app.js'), denied)
+  await stop()
+  await start(['--preview'], 'production')
+  assert.match(await policy('/'), denied)
 })

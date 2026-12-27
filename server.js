@@ -11,6 +11,8 @@ const MiB = 1024 ** 2,
   day = 86400000
 const dir = path.resolve(process.env.DATA_DIR || 'data')
 const assets = path.join(import.meta.dirname, 'public')
+// The authenticated Cloud preview displays the application in a cross-site iframe.
+const embeddedPreview = process.argv.includes('--preview') && process.env.NODE_ENV !== 'production'
 const quota = Number(process.env.STORAGE_GB || 10) * 1024 ** 3
 if (!Number.isFinite(quota) || quota <= 0) throw Error('Invalid STORAGE_GB')
 process.umask(0o077)
@@ -276,16 +278,18 @@ async function route(req, res) {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive')
   res.setHeader('Referrer-Policy', 'no-referrer')
   res.setHeader('Cache-Control', 'private, no-store')
-  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
-  )
   const { pathname, searchParams } = new URL(req.url, 'http://localhost')
   const method = req.method,
     read = method === 'GET' || method === 'HEAD'
-  if (!read) check(req.headers['x-kadr'] === '1' && req.headers['sec-fetch-site'] !== 'cross-site', 403)
   const asset = pathname === '/' || /^\/s\/[\w-]{32}$/.test(pathname) ? 'index.html' : pathname.slice(1)
+  const previewPage = embeddedPreview && read && asset === 'index.html'
+  res.setHeader('Cross-Origin-Resource-Policy', previewPage ? 'cross-origin' : 'same-origin')
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" +
+      (previewPage ? '' : "; frame-ancestors 'none'"),
+  )
+  if (!read) check(req.headers['x-kadr'] === '1' && req.headers['sec-fetch-site'] !== 'cross-site', 403)
   if (read && staticFiles.has(asset)) {
     const filename = path.join(assets, asset)
     if (asset !== 'index.html') res.setHeader('Cache-Control', 'public, max-age=3600')
@@ -331,13 +335,12 @@ async function route(req, res) {
         'Неверный пароль',
       )
       const secure = process.env.NODE_ENV === 'production' || req.headers['x-forwarded-proto'] === 'https'
+      const attributes = embeddedPreview
+        ? 'SameSite=None; Secure; Partitioned'
+        : 'SameSite=Strict' + (secure ? '; Secure' : '')
       res.setHeader(
         'Set-Cookie',
-        cookie +
-          '; HttpOnly; SameSite=Strict; Path=/api/albums/' +
-          id +
-          '; Max-Age=43200' +
-          (secure ? '; Secure' : ''),
+        cookie + '; HttpOnly; Path=/api/albums/' + id + '; Max-Age=43200; ' + attributes,
       )
       return json(res, { ok: true })
     }
