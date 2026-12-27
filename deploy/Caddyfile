@@ -1,0 +1,10 @@
+# Замените example.org своим доменом. Caddy получает сертификат автоматически.
+example.org {
+    encode zstd gzip
+    request_body {
+        max_size 5MB
+    }
+    reverse_proxy 127.0.0.1:3000 {
+        header_up X-Real-IP {remote_host}
+    }
+}

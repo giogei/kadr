@@ -1,0 +1,25 @@
+[Unit]
+Description=Kadr media sharing
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=kadr
+WorkingDirectory=/opt/kadr
+Environment=DATA_DIR=/var/lib/kadr
+Environment=STORAGE_GB=10
+Environment=PORT=3000
+Environment=HOST=127.0.0.1
+Environment=NODE_ENV=production
+Environment=TRUST_PROXY=1
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

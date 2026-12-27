@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#c5dafa" />
+    <title>Кадр — поделиться фото и видео</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="preload" as="image" href="/sunset.webp" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="sky"></div>
+    <header>
+      <a class="brand" href="/"><img src="/logo.svg" width="43" height="42" alt="" />Кадр</a>
+      <nav>
+        <button id="help" aria-label="Как это работает">
+          <i data-icon="help"></i><span>Как это работает</span>
+        </button>
+        <button id="history"><i data-icon="folder"></i>Мои файлы</button>
+      </nav>
+    </header>
+    <main>
+      <section class="panel" id="home">
+        <div id="drop">
+          <div class="prints" aria-hidden="true">
+            <div class="photo left"><img alt="" src="/city.jpg" /></div>
+            <div class="photo right">
+              <img alt="" src="/surf.jpg" />
+              <div class="play"></div>
+            </div>
+            <div class="photo center"><img alt="" src="/lake.jpg" /></div>
+            <svg class="marks" viewBox="0 0 350 145" fill="none">
+              <path
+                d="m52 27-9-13M40 40l-17-6M64 20l-1-10"
+                stroke="#5477ff"
+                stroke-width="4"
+                stroke-linecap="round"
+              />
+              <path
+                d="M303 18Q305 32 316 33Q305 34 303 49Q301 34 290 33Q301 32 303 18M322 41Q323 50 330 51Q323 52 322 60Q321 52 314 51Q321 50 322 41"
+                fill="#5477ff"
+              />
+            </svg>
+          </div>
+          <h1>Загрузите фото и видео</h1>
+          <p class="lead">Перетащите файлы сюда или выберите на устройстве</p>
+          <button class="primary" id="choose"><i data-icon="upload"></i>Выбрать файлы</button>
+          <p class="note">До 500 МБ на файл <b>·</b> Без сжатия</p>
+        </div>
+        <div id="stage" hidden></div>
+        <div id="settings">
+          <button id="expiry">
+            <i data-icon="clock"></i><span>Хранить 7 дней</span><i data-icon="down"></i>
+          </button>
+          <div class="divider"></div>
+          <button id="access">
+            <i data-icon="lock"></i><span>Доступ по ссылке</span><i data-icon="down"></i>
+          </button>
+        </div>
+      </section>
+      <input
+        id="picker"
+        hidden
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif,video/mp4,video/webm,video/quicktime,.mov,.heic,.heif,.m4v"
+        multiple
+      />
+      <section class="panel detail" id="viewer" hidden></section>
+    </main>
+    <footer>
+      <span>© 2026 Кадр</span>
+      <div>
+        <button id="privacy">Конфиденциальность</button><button id="terms">Условия использования</button>
+      </div>
+    </footer>
+    <dialog id="dialog" aria-labelledby="modalTitle">
+      <div class="heading">
+        <h2 id="modalTitle"></h2>
+        <button class="icon" id="close" aria-label="Закрыть"><i data-icon="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
