@@ -1,0 +1,104 @@
+.local-info {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 8px 0 16px;
+  line-height: 1.55;
+}
+#my-links .upload-url {
+  font-size: 14px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 3px;
+}
+#my-links .upload-url:hover {
+  text-decoration: underline;
+}
+#my-links button.icon:hover {
+  color: var(--blue);
+}
+#my-links button.remove:hover {
+  color: #c92846;
+}
+#viewer .viewer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#viewer .heading {
+  align-items: flex-start;
+}
+#viewer .stack {
+  max-width: 390px;
+  margin: 0 auto;
+}
+#viewer .row {
+  padding-block: 14px;
+}
+#viewer video {
+  max-height: 52vh;
+}
+#viewer .secondary {
+  min-height: 42px;
+}
+#viewer .locked {
+  text-align: center;
+}
+#stage .row img.thumb {
+  object-fit: cover;
+}
+#stage .local-info {
+  text-align: center;
+  margin: 15px 0 0;
+}
+#content .row button {
+  max-width: 100%;
+  text-align: left;
+}
+#content .row button:hover {
+  color: var(--blue);
+}
+#content .row:last-child {
+  border-bottom: 0;
+}
+#drop .note {
+  color: #586680;
+}
+#drop.busy {
+  cursor: wait;
+}
+#my-links .row {
+  gap: 12px;
+}
+#dialog .error:empty {
+  display: none;
+}
+#dialog .error {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  #viewer .viewer-actions {
+    gap: 0;
+  }
+  #viewer .secondary {
+    padding: 9px 13px;
+  }
+  #viewer h2 {
+    font-size: 19px;
+  }
+  #my-links .row {
+    gap: 7px;
+  }
+  #my-links .upload-url {
+    font-size: 13px;
+  }
+  .links-heading span {
+    font-size: 11px;
+  }
+  #drop .note {
+    font-size: 12px;
+  }
+  #stage .actions {
+    gap: 6px;
+  }
+}
