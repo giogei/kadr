@@ -24,6 +24,10 @@ node server.js
 | TRUST_PROXY | 0 | Установить 1 только за доверенным прокси, перезаписывающим X-Real-IP |
 | NODE_ENV | не задано | В production используется Secure для cookie |
 
+## Личная история
+
+Под формой на главной странице видны только ссылки на завершённые загрузки из этого профиля браузера, от новых к старым. История не запрашивается с сервера. Для обычных фотографий браузер может сохранить уменьшенную копию первого кадра. Для защищённых паролем загрузок миниатюры не создаются. При открытии чужой ссылки она не добавляется в список. Люди, использующие один и тот же профиль на одном устройстве, видят общую историю. Для разделения используйте отдельные профили. В приватном режиме история может исчезнуть при закрытии окна.
+
 ## Возможности
 
 - До 20 файлов на ссылку. Каждый до 500 МиБ (524 288 000 байт). JPEG, PNG, GIF, WebP, AVIF, HEIC/HEIF, MP4, MOV и WebM. Просмотр зависит от кодеков браузера. Вместо конвертации всегда доступен оригинал.
@@ -45,4 +49,11 @@ GitHub хранит исходный код. Для приложения нуж�
 
 ## Оформление
 
-На фоне использованы фото из открытых публикаций канала [@gevorchostream](https://t.me/gevorchostream) — [3947](https://t.me/gevorchostream/3947), [3643](https://t.me/gevorchostream/3643), [3792](https://t.me/gevorchostream/3792), [3960](https://t.me/gevorchostream/3960). Файлы хранятся локально. Права на снимки остаются у правообладателей. Локальные снимки из [Unsplash](https://unsplash.com/license) использованы для иллюстрации загрузки — [город](https://images.unsplash.com/photo-1515896769750-31548aa180ed), [озеро](https://images.unsplash.com/photo-1501785888041-af3ef285b470), [волна](https://images.unsplash.com/photo-1502680390469-be75c86b636f). Шрифт Manrope поставляется с [SIL OFL](public/Manrope-LICENSE.txt).
+Фотографии на фоне взяты из открытых публикаций канала [@gevorchostream](https://t.me/gevorchostream). Файлы хранятся локально. Права на снимки остаются у правообладателей.
+
+[3480](https://t.me/gevorchostream/3480) · [3947](https://t.me/gevorchostream/3947) · [3792](https://t.me/gevorchostream/3792) · [3707](https://t.me/gevorchostream/3707) · [3643](https://t.me/gevorchostream/3643) · [3763](https://t.me/gevorchostream/3763)
+[3960](https://t.me/gevorchostream/3960) · [3628](https://t.me/gevorchostream/3628) · [3680](https://t.me/gevorchostream/3680) · [3885](https://t.me/gevorchostream/3885) · [3713](https://t.me/gevorchostream/3713) · [4032](https://t.me/gevorchostream/4032)
+[3712](https://t.me/gevorchostream/3712) · [3820](https://t.me/gevorchostream/3820) · [3483](https://t.me/gevorchostream/3483) · [4021](https://t.me/gevorchostream/4021) · [3880](https://t.me/gevorchostream/3880) · [3621](https://t.me/gevorchostream/3621)
+[3653](https://t.me/gevorchostream/3653) · [3528](https://t.me/gevorchostream/3528) · [3688](https://t.me/gevorchostream/3688) · [2734](https://t.me/gevorchostream/2734) · [2908](https://t.me/gevorchostream/2908) · [3248](https://t.me/gevorchostream/3248)
+
+Локальные снимки из [Unsplash](https://unsplash.com/license) использованы для иллюстрации загрузки — [город](https://images.unsplash.com/photo-1515896769750-31548aa180ed), [озеро](https://images.unsplash.com/photo-1501785888041-af3ef285b470), [волна](https://images.unsplash.com/photo-1502680390469-be75c86b636f). Шрифт Manrope поставляется с [SIL OFL](public/Manrope-LICENSE.txt).

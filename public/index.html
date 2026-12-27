@@ -3,13 +3,39 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#d3e2ff" />
+    <meta name="theme-color" content="#152039" />
     <title>Сливы Гио — поделиться фото и видео</title>
     <link rel="icon" href="/logo.svg" />
-    <link rel="stylesheet" href="/style.css?v=3" />
-    <script type="module" src="/app.js?v=2"></script>
+    <link rel="stylesheet" href="/style.css?v=4" />
+    <script type="module" src="/app.js?v=4"></script>
   </head>
   <body>
+    <div class="wall" aria-hidden="true">
+      <img src="/gio-3480.webp" alt="" />
+      <img src="/gio-3947.webp" alt="" />
+      <img src="/gio-3792.webp" alt="" />
+      <img src="/gio-3707.webp" alt="" />
+      <img src="/gio-3643.webp" alt="" />
+      <img src="/gio-3763.webp" alt="" />
+      <img src="/gio-3960.webp" alt="" />
+      <img src="/gio-3628.webp" alt="" />
+      <img src="/gio-2734.webp" alt="" />
+      <img src="/gio-2908.webp" alt="" />
+      <img src="/gio-3713.webp" alt="" />
+      <img src="/gio-4032.webp" alt="" />
+      <img src="/gio-3712.webp" alt="" />
+      <img src="/gio-3820.webp" alt="" />
+      <img src="/gio-3483.webp" alt="" />
+      <img src="/gio-4021.webp" alt="" />
+      <img src="/gio-3880.webp" alt="" />
+      <img src="/gio-3621.webp" alt="" />
+      <img src="/gio-3688.webp" alt="" />
+      <img src="/gio-3885.webp" alt="" />
+      <img src="/gio-3680.webp" alt="" />
+      <img src="/gio-3528.webp" alt="" />
+      <img src="/gio-3653.webp" alt="" />
+      <img src="/gio-3248.webp" alt="" />
+    </div>
     <header>
       <a class="brand" href="/"><img src="/logo.svg" width="43" height="42" alt="" />Сливы Гио</a>
       <nav>
@@ -20,26 +46,6 @@
       </nav>
     </header>
     <main>
-      <div class="album" aria-hidden="true">
-        <div class="snapshot reaction">
-          <img src="/gio-3947.jpg" width="615" height="509" alt="" />
-        </div>
-        <div class="snapshot cards">
-          <img src="/gio-3643.jpg" width="600" height="800" alt="" />
-          <svg viewBox="0 0 72 76" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round">
-            <path d="M37 5 44 31 68 35 46 45 45 71 30 49 5 56 22 35 9 14 31 25Z" />
-          </svg>
-        </div>
-        <div class="snapshot peace">
-          <img src="/gio-3792.jpg" width="600" height="800" alt="" />
-          <svg viewBox="0 0 70 70" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
-            <path d="M13 30 18 5M31 38 53 12M40 53 65 47" />
-          </svg>
-        </div>
-        <div class="snapshot glasses">
-          <img src="/gio-3960.jpg" width="600" height="800" alt="" />
-        </div>
-      </div>
       <section class="panel" id="home">
         <div id="drop">
           <div class="prints" aria-hidden="true">
@@ -77,6 +83,13 @@
             <i data-icon="lock"></i><span>Доступ по ссылке</span><i data-icon="down"></i>
           </button>
         </div>
+      </section>
+      <section class="panel my-links" id="my-links" aria-labelledby="links-title" hidden>
+        <div class="links-heading">
+          <h2 id="links-title">Мои ссылки</h2>
+          <span>В этом браузере</span>
+        </div>
+        <ul id="link-list"></ul>
       </section>
       <input
         id="picker"

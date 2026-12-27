@@ -83,7 +83,7 @@ $('#privacy').onclick = () =>
     `
   <p>Файлы и их имена хранятся на сервере сайта «Сливы Гио». Общего каталога нет. Просмотр доступен всем, кто получил ссылку и, если вы его задали, пароль.</p>
   <p>Сквозного шифрования нет. Администратор сервера имеет технический доступ к файлам. Оригиналы могут содержать координаты съёмки и другие метаданные.</p>
-  <p>Ссылки и ключи удаления хранятся в этом браузере. Очистка данных браузера удалит историю и ключи. Для защищённых ссылок используется cookie на 12 часов. IP временно используется для ограничения запросов.</p>
+  <p>Ссылки, ключи удаления и миниатюры фото без пароля хранятся в профиле этого браузера. Любой, кто пользуется этим профилем, видит историю. Очистка данных браузера удалит историю и ключи. Для защищённых ссылок используется cookie на 12 часов. IP временно используется для ограничения запросов.</p>
   <p>После окончания срока доступ закрывается, файлы удаляются в течение минуты. Незавершённые загрузки хранятся сутки с последней отправки части.</p>`,
   )
 $('#terms').onclick = () =>
@@ -176,11 +176,33 @@ async function copy(url, button) {
 }
 const prefix = 'kadr:'
 const records = new Map()
+const sharedId = location.pathname.split('/')[2]
+const links = $('#my-links')
+const linkList = $('#link-list')
+let expiryTimer
+
+// Only a successful upload in this browser provides a management key.
+// Visiting a shared URL never registers it as an upload.
+function readRecord(key, value) {
+  try {
+    const entry = JSON.parse(value)
+    if (
+      entry &&
+      typeof entry.title === 'string' &&
+      /^[\w-]{32}$/.test(entry.id) &&
+      key === prefix + entry.id &&
+      /^[\w-]{32}$/.test(entry.owner) &&
+      Number.isFinite(entry.expires)
+    ) {
+      records.set(entry.id, entry)
+    }
+  } catch {
+    // One damaged local record must not hide the rest of the history.
+  }
+}
 try {
-  for (const key of Object.keys(localStorage).filter((key) => key.startsWith(prefix))) {
-    const entry = JSON.parse(localStorage.getItem(key))
-    if (entry.expires > Date.now() && /^[\w-]{32}$/.test(entry.id)) records.set(entry.id, entry)
-    else localStorage.removeItem(key)
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith(prefix)) readRecord(key, localStorage.getItem(key))
   }
 } catch {
   toast('История может быть недоступна после закрытия страницы')
@@ -190,8 +212,14 @@ function save(entry) {
   try {
     localStorage.setItem(prefix + entry.id, JSON.stringify(entry))
   } catch {
+    // The link and deletion key take priority over a thumbnail if storage fills up.
+    if (entry.thumbnail) {
+      delete entry.thumbnail
+      return save(entry)
+    }
     toast('Сохраните ссылку. История доступна только до закрытия страницы.')
   }
+  if (entry.ready) renderLinks()
 }
 function forget(id) {
   records.delete(id)
@@ -206,11 +234,120 @@ async function remove(entry) {
     if (e.status !== 404) throw e
   }
   forget(entry.id)
+  renderLinks()
 }
+
+function confirmRemoval(entry, fromHistory = false) {
+  modal(
+    'Удалить файлы?',
+    '<p>Загрузка «' +
+      esc(entry.title) +
+      '» будет удалена с сервера. Восстановить её будет нельзя.</p><div class="actions"><button class="secondary">Назад</button><button class="danger">Удалить</button></div><p class="error"></p>',
+  )
+  const back = fromHistory ? historyList : () => dialog.close()
+  const wasCurrent = entry.id === resultId
+  $('#content .secondary').onclick = back
+  const confirm = $('#content .danger')
+  confirm.onclick = async () => {
+    confirm.disabled = true
+    try {
+      await remove(entry)
+      if (entry.id === sharedId) location.href = '/'
+      if (confirm.isConnected) {
+        if (wasCurrent) dialog.close()
+        else back()
+      }
+    } catch {
+      confirm.disabled = false
+      if (confirm.isConnected) $('#content .error').textContent = 'Не удалось удалить. Повторите попытку.'
+    }
+  }
+}
+
+function activeRecords() {
+  return [...records.values()].filter((r) => r.expires > Date.now()).sort((a, b) => b.created - a.created)
+}
+function renderLinks() {
+  clearTimeout(expiryTimer)
+  let next = Infinity
+  for (const entry of records.values()) {
+    if (entry.expires <= Date.now()) forget(entry.id)
+    else next = Math.min(next, entry.expires)
+  }
+  if (next < Infinity) expiryTimer = setTimeout(renderLinks, Math.min(2147483647, next - Date.now() + 1))
+  if (sharedId) return
+  if (resultId && !records.has(resultId)) resetResult()
+  const ready = activeRecords().filter((entry) => entry.ready)
+  links.hidden = !ready.length
+  linkList.replaceChildren()
+  for (const entry of ready) {
+    const url = share(entry.id)
+    const row = document.createElement('li')
+    row.className = 'row'
+    const symbol = entry.protected ? 'lock' : entry.video ? 'video' : 'folder'
+    row.innerHTML = `
+      <a class="thumb" href="/s/${entry.id}" target="_blank" rel="noopener" aria-label="Открыть загрузку">${icon(symbol)}</a>
+      <div class="grow">
+        <b class="cut">${esc(entry.title)}</b>
+        <a class="upload-url" href="/s/${entry.id}" target="_blank" rel="noopener">
+          <span class="cut">${esc(url.slice(0, -8))}</span><span>${entry.id.slice(-8)}</span>
+        </a>
+        <small>До ${date(entry.expires)}${entry.protected ? ' · Пароль' : ''}</small>
+      </div>
+      ${iconButton('copy', 'Копировать ссылку')}${iconButton('trash', 'Удалить загрузку')}`
+    row.querySelector('.upload-url').title = url
+    if (
+      !entry.protected &&
+      typeof entry.thumbnail === 'string' &&
+      entry.thumbnail.startsWith('data:image/jpeg;base64,')
+    ) {
+      const cover = new Image(60, 60)
+      cover.alt = ''
+      cover.loading = 'lazy'
+      cover.src = entry.thumbnail
+      row.querySelector('.thumb').replaceChildren(cover)
+    }
+    row.querySelector('button').onclick = (e) => copy(url, e.currentTarget)
+    row.lastElementChild.onclick = () => confirmRemoval(entry)
+    linkList.append(row)
+  }
+}
+
+window.addEventListener('storage', (event) => {
+  if (event.key === null) records.clear()
+  else if (event.key.startsWith(prefix)) {
+    records.delete(event.key.slice(prefix.length))
+    if (event.newValue) readRecord(event.key, event.newValue)
+  } else return
+  renderLinks()
+  if (dialog.open && $('#modalTitle').textContent === 'Мои файлы') historyList()
+})
+
+// A small local cover avoids downloading original files whenever the homepage opens.
+async function cacheCover(entry, file) {
+  if (entry.protected || !file || file.size > 24 * MiB) return
+  let bitmap
+  try {
+    bitmap = await createImageBitmap(file)
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 112
+    const size = Math.min(bitmap.width, bitmap.height)
+    canvas
+      .getContext('2d')
+      .drawImage(bitmap, (bitmap.width - size) / 2, (bitmap.height - size) / 2, size, size, 0, 0, 112, 112)
+    if (records.get(entry.id) === entry) {
+      entry.thumbnail = canvas.toDataURL('image/jpeg', 0.75)
+      save(entry)
+    }
+  } catch {
+    // Unsupported images still have a working link.
+  } finally {
+    bitmap?.close()
+  }
+}
+
 function historyList() {
-  const all = [...records.values()]
-    .filter((r) => r.expires > Date.now())
-    .sort((a, b) => b.created - a.created)
+  const all = activeRecords()
   modal(
     'Мои файлы',
     all.length
@@ -250,24 +387,7 @@ function historyList() {
     }
     if (!active) {
       row.insertAdjacentHTML('beforeend', iconButton('trash', 'Удалить'))
-      row.lastChild.onclick = () => {
-        modal(
-          'Удалить файлы?',
-          '<p>Загрузка «' +
-            esc(entry.title) +
-            '» будет удалена с сервера. Восстановить её будет нельзя.</p><div class="actions"><button class="secondary">Назад</button><button class="danger">Удалить</button></div><p class="error"></p>',
-        )
-        $('#content .secondary').onclick = historyList
-        $('#content .danger').onclick = async () => {
-          try {
-            await remove(entry)
-            if (entry.id === sharedId || entry.id === resultId) location.href = '/'
-            else historyList()
-          } catch {
-            $('#content .error').textContent = 'Не удалось удалить. Повторите попытку.'
-          }
-        }
-      }
+      row.lastChild.onclick = () => confirmRemoval(entry, true)
     }
     content.appendChild(row)
   }
@@ -580,9 +700,28 @@ async function runUpload(t) {
   $('#pause').textContent = 'Продолжить'
   $('#pause').disabled = false
 }
+function resetResult() {
+  resultId = null
+  days = 7
+  $('#expiry span').textContent = 'Хранить 7 дней'
+  $('#access span').textContent = 'Доступ по ссылке'
+  select()
+}
+
 function complete(t, result) {
   resultId = t.entry.id
-  save({ ...t.entry, ready: true, expires: result.expires, signatures: undefined, names: undefined })
+  const image = result.items.find((item) => item.type.startsWith('image/'))
+  const entry = {
+    ...t.entry,
+    ready: true,
+    expires: result.expires,
+    protected: result.protected,
+    video: !image,
+    signatures: undefined,
+    names: undefined,
+  }
+  save(entry)
+  if (image) cacheCover(entry, queue[image.idx])
   task = null
   mode = 'done'
   queue = []
@@ -591,13 +730,17 @@ function complete(t, result) {
     <p class="muted">Доступ до ${date(result.expires)}${result.protected ? ' · По паролю' : ''}</p>
     <div class="inline"><input aria-label="Ссылка на файлы" readonly><button id="copy" class="primary">${icon('copy')}<span>Копировать</span></button></div>
     <div class="actions"><a target="_blank" rel="noopener" class="secondary" href="/s/${resultId}">Открыть</a>
-    <a class="secondary" href="/">Загрузить ещё</a></div></div>`
+    <button id="again" class="secondary">Загрузить ещё</button></div></div>`
+  $('#again').onclick = resetResult
   $('#stage input').value = share(resultId)
   $('#stage input').onclick = (e) => e.target.select()
   $('#copy').onclick = (e) => copy(share(resultId), e.currentTarget)
 }
 
-const sharedId = location.pathname.split('/')[2]
+renderLinks()
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) renderLinks()
+})
 if (sharedId) {
   mode = 'viewer'
   home.hidden = true
