@@ -125,6 +125,7 @@ footer div,
   align-items: center;
 }
 .brand {
+  white-space: nowrap;
   font-size: 32px;
   line-height: 1;
   font-weight: 800;
@@ -613,7 +614,8 @@ article video {
     width: 92%;
   }
   .brand {
-    font-size: 26px;
+    font-size: clamp(20px, 6.3vw, 26px);
+    letter-spacing: -0.05em;
     gap: 5px;
   }
   .brand img {
@@ -722,6 +724,15 @@ article video {
   }
 }
 @media (max-width: 365px) {
+  #history svg {
+    display: none;
+  }
+  nav {
+    gap: 5px;
+  }
+  .brand img {
+    width: 30px;
+  }
   .prints {
     zoom: 0.67;
   }

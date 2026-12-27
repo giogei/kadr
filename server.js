@@ -363,5 +363,5 @@ const server = http.createServer((req, res) =>
 )
 server.requestTimeout = 300000
 server.listen(Number(process.env.PORT || 3000), process.env.HOST || '0.0.0.0', () =>
-  console.log('Кадр слушает порт', server.address().port),
+  console.log('Сайт «Сливы Гио» слушает порт', server.address().port),
 )

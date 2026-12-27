@@ -1,5 +1,5 @@
 [Unit]
-Description=Kadr media sharing
+Description=Сливы Гио — обмен фото и видео
 After=network.target
 
 [Service]
