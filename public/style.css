@@ -35,25 +35,25 @@ p {
   margin: 0;
 }
 body {
+  position: relative;
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: #c4d7fb;
+  background: #d3e2ff;
 }
-.sky,
-.sky:after {
-  position: fixed;
+body::before {
+  content: '';
+  position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: -1;
-}
-.sky {
-  background: url('/sunset.webp') center bottom/100% 100% no-repeat;
-}
-.sky:after {
-  content: '';
-  background: linear-gradient(180deg, #edf5ff61 0%, #f3f7ff22 43%, transparent 68%, #0d1b4800 86%, #08184270);
+  background:
+    linear-gradient(#5872bc10 1px, transparent 1px) center / 36px 36px,
+    linear-gradient(90deg, #5872bc10 1px, transparent 1px) center / 36px 36px,
+    radial-gradient(ellipse at 48% 42%, #f6f9ff 0%, transparent 67%),
+    radial-gradient(ellipse at 100% 20%, #d2d3ff, transparent 60%),
+    linear-gradient(150deg, #d6e8ff, #b3c9ff);
 }
 button,
 a,
@@ -376,10 +376,9 @@ h2 {
 }
 footer {
   padding: 0 0 27px;
-  color: white;
+  color: #344a79;
   font-size: 14px;
-  font-weight: 550;
-  text-shadow: 0 1px 5px #081842a8;
+  font-weight: 600;
 }
 footer div {
   gap: 30px;
@@ -389,7 +388,7 @@ footer button {
   text-shadow: inherit;
 }
 footer button:hover {
-  color: white;
+  color: #132c60;
   text-decoration: underline;
 }
 dialog {
@@ -577,12 +576,6 @@ article video {
   width: 100%;
   background: #102039;
 }
-@media (min-aspect-ratio: 21/10) {
-  .sky {
-    background-size: cover;
-    background-position: center 73%;
-  }
-}
 @media (max-height: 760px) and (min-width: 701px) {
   header {
     padding-top: 20px;
@@ -605,10 +598,6 @@ article video {
   }
 }
 @media (max-width: 700px) {
-  .sky {
-    background-size: auto 100%;
-    background-position: 66% bottom;
-  }
   header {
     padding-top: 22px;
     width: 92%;
@@ -747,5 +736,254 @@ article video {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+/* Each print uses the complete source frame. Space on either side belongs to the photos. */
+.album {
+  --side: calc((100% - 664px) / 2);
+  --print: min(74%, 35svh, 460px);
+  position: fixed;
+  inset: 100px 0 74px;
+  pointer-events: none;
+  user-select: none;
+  display: grid;
+  grid-template-columns: var(--side) var(--side);
+  grid-template-rows: 1fr 1fr;
+  justify-content: space-between;
+  align-items: center;
+  justify-items: center;
+  z-index: -1;
+}
+.snapshot {
+  position: relative;
+  padding: clamp(5px, 0.6vw, 11px);
+  background: #fff;
+  border-radius: 5%;
+  box-shadow: 0 16px 30px -8px #2c436446, 0 2px 6px #25457021;
+  width: min(70%, 26svh, calc((100svh - 200px) / 3), 390px);
+  transform: translate(var(--x), var(--y)) rotate(var(--angle));
+}
+.snapshot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3%;
+}
+.reaction {
+  --x: -3%;
+  --y: 4%;
+  --angle: -9deg;
+  width: var(--print);
+}
+.cards {
+  --x: 4%;
+  --y: -1%;
+  --angle: 8deg;
+}
+.peace {
+  --x: 3%;
+  --y: -1%;
+  --angle: 7deg;
+}
+.glasses {
+  --x: -5%;
+  --y: 1%;
+  --angle: -8deg;
+}
+.reaction::before,
+.glasses::before {
+  content: '';
+  position: absolute;
+  width: 44%;
+  aspect-ratio: 4.5;
+  top: 0;
+  left: 28%;
+  background: #fff5d5cd;
+  clip-path: polygon(0 0, 100% 0, 98% 20%, 100% 36%, 98% 54%, 100% 74%, 98% 100%, 0 100%, 2% 78%, 0 62%, 2% 44%, 0 27%, 2% 16%);
+  transform: translateY(-42%) rotate(-5deg);
+}
+.glasses::before {
+  transform: translateY(-40%) rotate(6deg);
+}
+.snapshot svg {
+  position: absolute;
+  width: 27%;
+  height: auto;
+  color: #4267ef;
+}
+.cards svg {
+  bottom: 4%;
+  left: -14%;
+  transform: rotate(-15deg);
+}
+.peace svg {
+  width: 23%;
+  right: -10%;
+  top: -9%;
+}
+@media (min-width: 940px) and (max-width: 1110px) {
+  .panel {
+    width: 590px;
+  }
+  .album {
+    --side: calc((100% - 590px) / 2);
+  }
+}
+@media (max-width: 939px) and (min-height: 601px), (max-width: 559px) {
+  main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(20px, 3.8svh, 42px);
+    padding-block: 34px;
+  }
+  .album {
+    position: relative;
+    inset: auto;
+    grid-template-columns: 1.15fr 1fr 1fr 1fr;
+    grid-template-rows: auto;
+    width: min(96%, 650px, 71svh);
+  }
+  .snapshot {
+    --x: 0%;
+    --y: 0%;
+    width: 96%;
+    padding: clamp(3px, 0.7vw, 6px);
+  }
+  .reaction {
+    width: 102%;
+    --y: 3%;
+    z-index: 1;
+  }
+  .cards {
+    --angle: 5deg;
+  }
+  .peace {
+    --angle: -4deg;
+    --y: -5%;
+  }
+  .glasses {
+    --angle: 9deg;
+    z-index: 1;
+  }
+  .snapshot svg {
+    display: none;
+  }
+}
+
+@media (max-width: 939px) and (max-height: 820px) {
+  main {
+    padding-block: 20px;
+    gap: 18px;
+  }
+  header {
+    padding-top: 12px;
+  }
+  footer {
+    padding-bottom: 12px;
+  }
+  .album {
+    max-width: 54svh;
+  }
+  #drop {
+    padding-block: 20px;
+  }
+  .prints {
+    zoom: 0.72;
+    margin-bottom: 14px;
+  }
+  .lead {
+    margin: 8px auto 16px;
+  }
+  .note {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 700px) and (max-height: 710px) {
+  main {
+    padding-block: 15px;
+    gap: 16px;
+  }
+  .prints {
+    zoom: 0.57;
+  }
+  #settings {
+    padding-top: 4px;
+  }
+  footer {
+    gap: 3px;
+  }
+}
+@media (max-width: 700px) and (max-height: 615px), (min-width: 701px) and (max-width: 939px) and (max-height: 695px) {
+  .prints {
+    display: none;
+  }
+}
+/* Give short landscape screens two narrow columns of photos. */
+@media (min-width: 560px) and (max-height: 600px) {
+  body {
+    --panel-width: min(62vw, 600px);
+  }
+  header {
+    padding-top: 6px;
+  }
+  .album {
+    --side: calc((100% - var(--panel-width)) / 2);
+    --print: min(76%, 33svh);
+    inset: 52px 0 34px;
+    max-width: none;
+  }
+  .snapshot {
+    padding: 3px;
+  }
+  .snapshot:not(.reaction) {
+    width: min(70%, calc((100svh - 115px) / 3));
+  }
+  main {
+    padding: 8px 0;
+  }
+  .panel {
+    width: var(--panel-width);
+    padding: 9px;
+    border-radius: 22px;
+  }
+  .prints {
+    display: none;
+  }
+  #drop {
+    padding: clamp(10px, 3svh, 18px) 8px;
+  }
+  h1 {
+    font-size: clamp(21px, 3.6vw, 30px);
+  }
+  .lead {
+    max-width: none;
+    font-size: clamp(12px, 1.8vw, 15px);
+    margin: 6px 0 12px;
+  }
+  .note {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  #choose {
+    height: 46px;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  #settings {
+    padding-top: 6px;
+    gap: 2vw;
+  }
+  #settings button {
+    font-size: clamp(12px, 1.7vw, 15px);
+    height: 35px;
+    gap: 5px;
+  }
+  footer {
+    flex-direction: row;
+    width: 92%;
+    font-size: 12px;
+    padding-bottom: 6px;
   }
 }
